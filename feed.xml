@@ -1388,11 +1388,11 @@
     <g:condition>new</g:condition>
     <g:brand>ZaiSun</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
-    <g:age_group>infant</g:age_group>
+    <g:age_group>toddler</g:age_group>
     <g:gender>female</g:gender>
     <g:price>75.00 UAH</g:price>
     <g:color>Бежевий</g:color>
-    <g:size>0-8міс/8-18міс</g:size>
+    <g:size>8-18міс</g:size>
     <g:product_type>Колготи, шкарпетки, гольфи &gt; Носки</g:product_type>
   </item>
   <item>
