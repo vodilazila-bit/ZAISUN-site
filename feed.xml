@@ -19316,7 +19316,7 @@
   </item>
   <item>
     <g:id>1324</g:id>
-    <g:title>Пінетки мокси дитячі для хлопчика, дівчини</g:title>
+    <g:title>Пінетки мокси дитячі для дівчини</g:title>
     <g:description>Пінетки дитячі - зручне перше взуття для малюків
 
 Розмір 6-9 міс 
@@ -19452,11 +19452,11 @@
     <g:condition>new</g:condition>
     <g:brand>ZaiSun</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
-    <g:age_group>infant</g:age_group>
+    <g:age_group>newborn</g:age_group>
     <g:gender>unisex</g:gender>
     <g:price>250.00 UAH</g:price>
     <g:sale_price>150.00 UAH</g:sale_price>
-    <g:size>6-9міс</g:size>
+    <g:size>0-3міс</g:size>
     <g:product_type>Новий Рік &gt; Пінетки</g:product_type>
   </item>
 </channel>
