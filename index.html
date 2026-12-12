@@ -467,7 +467,7 @@ a.back{width:fit-content;text-decoration:none}
 .ptag .cd{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
 .sizesel{margin-bottom:18px}
 .pvar{margin-bottom:18px}.pvar:empty{display:none}.pvar h5{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:10px;font-weight:600}.pvar h5 span{color:var(--ink)}
-.pvrow{display:flex;flex-wrap:wrap;gap:8px}.pvc{display:block;width:62px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--petal);border:2px solid transparent;padding:2px}.pvc img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}.pvc.on{border-color:var(--rose-d)}
+.pvrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.pvar [hidden]{display:none!important}.pvrow:not(.ready) .pvc:nth-child(n+5){display:none}.pvc{display:block;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--petal);border:2px solid transparent;padding:2px;-webkit-tap-highlight-color:transparent}.pvc img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}.pvc.on{border-color:var(--rose-d)}.pvmore{aspect-ratio:3/4;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}.pvmore b{font-size:1.05rem;font-weight:700;line-height:1}.pvmore span{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.pvmore:active{background:var(--petal)}.pvless{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:0;background:none;border:0;font:inherit;font-size:.82rem;font-weight:600;color:var(--rose-d);cursor:pointer}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .hm-head h5{margin-bottom:0!important}
 .hm-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:30px;background:var(--petal);border:1px solid var(--blush);font-size:.8rem;font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer;font-family:inherit}
@@ -582,7 +582,7 @@ footer p{font-size:.82rem;color:#E2D5C6;margin-bottom:14px}
 
 </style>
 <!-- Швидкий старт: каталог і перше фото банера вантажаться першими -->
-<link rel="preload" href="data-lite.js?v=691" as="script">
+<link rel="preload" href="data-lite.js?v=692" as="script">
 <link rel="preload" href="hero-winter.webp" as="image" media="(max-width:560px)" fetchpriority="high">
 <link rel="preload" href="hero-winter-2560b.webp" as="image" media="(min-width:561px)" fetchpriority="high">
 <style>.zs-wait{opacity:.55;transition:opacity .15s}</style>
@@ -888,8 +888,8 @@ window.addEventListener('load',function(){document.querySelectorAll('#herosl .hs
 <!-- Каталог без описів: те, що потрібно для сітки товарів. Описи їдуть
      окремо, у фоні, одразу після першого малювання — див. кінець файлу. -->
 <script src="pop.js?v=576"></script>
-<script src="data-lite.js?v=691"></script>
-<script src="variants.js?v=1"></script>
+<script src="data-lite.js?v=692"></script>
+<script src="variants.js?v=2"></script>
 <script>
 // Фото 2-го і 3-го слайдів банера — через 2,5 с після повного завантаження сторінки.
 // Раніше вони стартували разом із першим слайдом і змагались із ним за інтернет:
@@ -1882,16 +1882,59 @@ function openProd(id){
   go('prod');
 }
 // ─── Кольори однієї моделі (variants.js) ───
+// На телефоні — один рядок: основні кольори + плитка «далі», під якою решта.
+// Скільки влазить, рахує сама сітка (auto-fill), тож на ПК видно більше.
+let PVG=null, PVOPEN=false, PVW=0;
+const pvLab=p=>((window.ZS_VARIANT_NAMES||{})[p.id])||p.color||((p.opts&&p.opts['Колір'])||[])[0]||'';
 function renderVariants(){
   const box=document.getElementById('pvar'); if(!box||!cur) return;
-  const G=(window.ZS_VARIANTS||[]).find(g=>g.includes(cur.id));
+  const G=(window.ZS_VARIANTS||[]).find(g=>g.includes(cur.id))||null;
+  if(G!==PVG){ PVG=G; PVOPEN=false; }   // розгорнутий список лишається розгорнутим лише в межах однієї моделі
   const list=G?G.map(i=>P.find(p=>p.id===i)).filter(p=>p&&!p.hidden&&(p.stock||p.id===cur.id)):[];
   if(list.length<2){ box.innerHTML=''; return; }
-  const lab=p=>p.color||((p.opts&&p.opts['Колір'])||[])[0]||'';
-  box.innerHTML=`<h5>Колір: <span>${escH(lab(cur))}</span></h5><div class="pvrow">`+
-    list.map(p=>`<a class="pvc${p.id===cur.id?' on':''}" href="?p=${p.id}" title="${escH(lab(p))}" aria-label="${escH(lab(p)||p.name)}" onclick="spaClick(event,()=>pvGo(${p.id}))">${p.photo?tImg(p.photo):''}</a>`).join('')+`</div>`;
+  box.innerHTML=`<h5>Колір: <span>${escH(pvLab(cur))}</span></h5><div class="pvrow${PVOPEN?' open':''}">`+
+    list.map(p=>`<a class="pvc${p.id===cur.id?' on':''}" href="?p=${p.id}" title="${escH(pvLab(p))}" aria-label="${escH(pvLab(p)||p.name)}"${p.id===cur.id?' aria-current="true"':''} onclick="spaClick(event,()=>pvGo(${p.id}))">${p.photo?tImg(p.photo):''}</a>`).join('')+
+    `<button type="button" class="pvmore" hidden aria-expanded="false" onclick="pvToggle(true)"><b></b><span>далі</span></button></div>`+
+    `<button type="button" class="pvless" hidden onclick="pvToggle(false)">Згорнути ↑</button>`;
   // колір уже видно в рядку вище — прибираємо дубль-тег
   const t=document.querySelector('#ptags .ptag:not(.clr-sel) .cd'); if(t) t.parentElement.remove();
+  PVW=0; pvLayout(); pvWatch(box);
+}
+function pvLayout(){
+  const row=document.querySelector('#pvar .pvrow'); if(!row) return;
+  const W=row.clientWidth; if(!W) return;            // сторінка ще схована — порахуємо, щойно з'явиться
+  PVW=W;
+  const items=[...row.querySelectorAll('.pvc')], more=row.querySelector('.pvmore'), less=document.querySelector('#pvar .pvless');
+  const cols=Math.max(2,(getComputedStyle(row).gridTemplateColumns||'').split(' ').filter(x=>x&&x!=='none').length||4);
+  if(items.length<=cols||PVOPEN){
+    items.forEach(a=>a.hidden=false); more.hidden=true; less.hidden=!(PVOPEN&&items.length>cols);
+  } else {
+    const k=cols-1;                                  // останнє місце в рядку — плитка «далі»
+    let vis=items.slice(0,k);
+    const ci=items.findIndex(a=>a.classList.contains('on'));
+    if(ci>=k) vis=items.slice(0,k-1).concat(items[ci]);   // відкритий колір видно завжди
+    items.forEach(a=>a.hidden=!vis.includes(a));
+    const rest=items.length-vis.length;
+    more.querySelector('b').textContent='+'+rest;
+    more.setAttribute('aria-label','Показати ще '+rest+' кольор'+(rest%10===1&&rest%100!==11?'':(rest%10>=2&&rest%10<=4&&(rest%100<10||rest%100>=20)?'и':'ів')));
+    more.hidden=false; less.hidden=true;
+  }
+  more.setAttribute('aria-expanded',PVOPEN?'true':'false');
+  row.classList.add('ready');
+}
+function pvToggle(open){
+  PVOPEN=!!open;
+  const row=document.querySelector('#pvar .pvrow'); if(!row) return;
+  row.classList.toggle('open',PVOPEN);
+  pvLayout();
+  if(!PVOPEN){ const h=document.querySelector('#pvar h5'); if(h){ const t=h.getBoundingClientRect().top; if(t<90) window.scrollBy({top:t-100,behavior:'smooth'}); } }   // після «Згорнути» повертаємось до рядка кольорів, а не лишаємось унизу
+}
+let PVRO=null;
+function pvWatch(box){
+  if(PVRO||typeof ResizeObserver==='undefined'){ if(!PVRO&&!pvWatch.f){ pvWatch.f=1; addEventListener('resize',()=>requestAnimationFrame(pvLayout)); } if(!PVRO) requestAnimationFrame(pvLayout); return; }
+  // ширина змінилась (сторінка з'явилась, поворот екрана) — перераховуємо в наступному кадрі
+  PVRO=new ResizeObserver(es=>{ const w=Math.round(es[0].contentRect.width); if(w&&w!==PVW) requestAnimationFrame(pvLayout); });
+  PVRO.observe(box);
 }
 function pvGo(id){
   if(!cur||id===cur.id) return;
@@ -3759,7 +3802,7 @@ window.zsDescReady = function(){
   }catch(e){}
 };
 (function(){
-  const go = ()=>{ const t=document.createElement('script'); t.src='data-desc.js?v=691'; t.async=true; document.head.appendChild(t); };
+  const go = ()=>{ const t=document.createElement('script'); t.src='data-desc.js?v=692'; t.async=true; document.head.appendChild(t); };
   if(document.readyState==='complete') setTimeout(go,300);
   else window.addEventListener('load', ()=>setTimeout(go,300));
 })();
