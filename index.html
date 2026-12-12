@@ -582,7 +582,7 @@ footer p{font-size:.82rem;color:#E2D5C6;margin-bottom:14px}
 
 </style>
 <!-- Швидкий старт: каталог і перше фото банера вантажаться першими -->
-<link rel="preload" href="data-lite.js?v=712" as="script">
+<link rel="preload" href="data-lite.js?v=713" as="script">
 <link rel="preload" href="hero-winter.webp" as="image" media="(max-width:560px)" fetchpriority="high">
 <link rel="preload" href="hero-winter-2560b.webp" as="image" media="(min-width:561px)" fetchpriority="high">
 <style>.zs-wait{opacity:.55;transition:opacity .15s}</style>
@@ -888,8 +888,8 @@ window.addEventListener('load',function(){document.querySelectorAll('#herosl .hs
 <!-- Каталог без описів: те, що потрібно для сітки товарів. Описи їдуть
      окремо, у фоні, одразу після першого малювання — див. кінець файлу. -->
 <script src="pop.js?v=576"></script>
-<script src="data-lite.js?v=712"></script>
-<script src="variants.js?v=8"></script>
+<script src="data-lite.js?v=713"></script>
+<script src="variants.js?v=9"></script>
 <script>
 // Фото 2-го і 3-го слайдів банера — через 2,5 с після повного завантаження сторінки.
 // Раніше вони стартували разом із першим слайдом і змагались із ним за інтернет:
@@ -1892,7 +1892,7 @@ function renderVariants(){
   if(G!==PVG){ PVG=G; PVOPEN=false; }   // розгорнутий список лишається розгорнутим лише в межах однієї моделі
   const list=G?G.map(i=>P.find(p=>p.id===i)).filter(p=>p&&!p.hidden&&(p.stock||p.id===cur.id)):[];
   if(list.length<2){ box.innerHTML=''; return; }
-  box.innerHTML=`<h5>Колір: <span>${escH(pvLab(cur))}</span></h5><div class="pvrow${PVOPEN?' open':''}">`+
+  box.innerHTML=(pvLab(cur)?`<h5>Колір: <span>${escH(pvLab(cur))}</span></h5>`:'')+`<div class="pvrow${PVOPEN?' open':''}">`+   // без назви кольору — лише фото
     list.map(p=>`<a class="pvc${p.id===cur.id?' on':''}" href="?p=${p.id}" title="${escH(pvLab(p))}" aria-label="${escH(pvLab(p)||p.name)}"${p.id===cur.id?' aria-current="true"':''} onclick="spaClick(event,()=>pvGo(${p.id}))">${p.photo?tImg(p.photo):''}</a>`).join('')+
     `<button type="button" class="pvmore" hidden aria-expanded="false" onclick="pvToggle(true)"><b></b><span>далі</span></button></div>`+
     `<button type="button" class="pvless" hidden onclick="pvToggle(false)">Згорнути ↑</button>`;
@@ -3802,7 +3802,7 @@ window.zsDescReady = function(){
   }catch(e){}
 };
 (function(){
-  const go = ()=>{ const t=document.createElement('script'); t.src='data-desc.js?v=712'; t.async=true; document.head.appendChild(t); };
+  const go = ()=>{ const t=document.createElement('script'); t.src='data-desc.js?v=713'; t.async=true; document.head.appendChild(t); };
   if(document.readyState==='complete') setTimeout(go,300);
   else window.addEventListener('load', ()=>setTimeout(go,300));
 })();
