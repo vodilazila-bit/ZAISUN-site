@@ -187,6 +187,8 @@ th{background:#F2E9DD;font-weight:600}
 .buy{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;
 padding:14px 30px;border-radius:11px;font-weight:600;margin:18px 0 8px}
 .desc{margin:22px 0;white-space:pre-line}
+.desc ul{margin:6px 0 0;padding-left:20px;white-space:normal}
+.desc li{margin:3px 0}
 .rel{margin:44px 0 0;border-top:1px solid var(--line);padding-top:24px}
 .rel h2{font-size:19px;margin:0 0 16px}
 .rl{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -235,10 +237,19 @@ function page(p) {
     sizes.length ? 'Розміри: ' + sizes.join(', ') + '. ' : ''
   }ZaiSun — власне виробництво, доставка Новою Поштою.`.replace(/\s+/g, ' ').slice(0, 300);
 
-  const rows = sizes.map(s => {
-    const v = (p.var || {})[s] || {};
-    return `<tr><td>${esc(s)}</td><td>${v.p || pi.min} грн</td></tr>`;
-  }).join('\n');
+  // Таблиця «розмір — ціна» тільки коли ціни різні; при одній ціні — просто рядок розмірів
+  const sizePrices = sizes.map(s => ((p.var || {})[s] || {}).p || pi.min);
+  const samePrice = sizePrices.every(x => x === sizePrices[0]);
+  const rows = samePrice ? '' : sizes.map((s, i) => `<tr><td>${esc(s)}</td><td>${sizePrices[i]} грн</td></tr>`).join('\n');
+  const sizeLine = samePrice && sizes.length ? `<p class="meta">Розміри: ${sizes.map(esc).join(', ')}</p>` : '';
+  // Опис «Характеристики: * пункт * пункт» — у звичайний список
+  const descHtml = (() => {
+    const parts = descText.split(/\s\*\s+|^\*\s+/);
+    if (parts.length < 3) return esc(descText);
+    const head = parts[0].trim();
+    const items = parts.slice(1).map(x => x.trim()).filter(Boolean);
+    return (head ? esc(head) : '') + '<ul>' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  })();
 
   const rel = related(p, 4).map(r => {
     const rp = priceInfo(r);
@@ -315,9 +326,10 @@ ${HEADER}
     }</div>
     ${p.color ? `<p class="meta">Колір: ${esc(p.color)}</p>` : ''}
     <p class="meta">${p.stock ? 'В наявності' : 'Немає в наявності'}</p>
+    ${sizeLine}
     ${rows ? `<table><tr><th>Розмір</th><th>Ціна</th></tr>${rows}</table>` : ''}
     <a class="buy" href="/?p=${p.id}">Купити на сайті</a>
-    <div class="desc">${esc(descText)}</div>
+    <div class="desc">${descHtml}</div>
   </div>
 </div>
 ${rel ? `<section class="rel"><h2>Схожі товари</h2><div class="rl">${rel}</div>${pc ? `<p class="more"><a href="${pc.url}">Усі товари розділу «${esc(pc.h1)}» →</a></p>` : ''}</section>` : ''}
